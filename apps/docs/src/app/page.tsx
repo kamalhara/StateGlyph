@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
 import { HeroDemo } from "@/components/hero-demo";
 import { HighlightedCode } from "@/components/highlighted-code";
+import { LifetimeDownloadsBadge } from "@/components/lifetime-downloads-badge";
 import { RevealScope } from "@/components/reveal-scope";
 import { RoadmapList } from "@/components/roadmap-list";
 import { SiteHeader } from "@/components/site-header";
@@ -153,13 +154,14 @@ export default function Home() {
         {/* ── Hero ──────────────────────────────────────────── */}
         <section className="grid gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="hero-enter max-w-4xl">
-            <div className="mb-5 flex flex-wrap items-center gap-3">
+            <div className="mb-5 flex flex-wrap items-center gap-2.5">
               <p className="font-mono text-xs text-[#929792]">
                 Open-source · React · TypeScript · {iconCatalog.length} icons
               </p>
               <span className="rounded border border-[#343735] bg-[#1b1d1c] px-2 py-1 font-mono text-[10px] text-[#a6aaa5]">
                 Early access
               </span>
+              <LifetimeDownloadsBadge />
             </div>
             <h1 className="text-5xl leading-[1.02] font-semibold tracking-[-0.055em] sm:text-7xl">
               Icons that understand
