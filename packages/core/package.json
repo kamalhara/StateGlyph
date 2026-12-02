@@ -1,6 +1,6 @@
 {
   "name": "@stateglyph/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Typed state definitions and metadata for StateGlyph.",
   "license": "MIT",
   "author": "Kamalveer Singh",

@@ -1,5 +1,16 @@
 # @stateglyph/react
 
+## 0.3.0
+
+### Minor Changes
+
+- Add `checking` and `outcome-unknown` states to `upload` and `save` icons, map `CircleHelp` in `@stateglyph/react`, and add an interactive `/docs/async-outcomes` guide.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stateglyph/core@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
