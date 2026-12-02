@@ -11,39 +11,52 @@ export const metadata: Metadata = {
     "Handling timeouts, unknown outcomes, and server status verification with StateGlyph.",
 };
 
-const uploadExample = `import { UploadStateIcon, type UploadStateIconProps } from "@stateglyph/react";
+const uploadExample = `import { useState } from "react";
+import { UploadStateIcon, type UploadStateIconProps } from "@stateglyph/react";
 
-type UploadStatus = UploadStateIconProps["state"];
+type Status = UploadStateIconProps["state"];
 
-async function uploadWithVerification(
-  file: File,
-  idempotencyKey: string,
-  onState: (state: UploadStatus) => void,
-) {
-  onState("loading");
+export function UploadButton({ file }: { file: File }) {
+  const [status, setStatus] = useState<Status>("idle");
 
-  try {
-    const res = await fetch("/api/uploads", {
-      method: "POST",
-      headers: { "Idempotency-Key": idempotencyKey },
-      body: file,
-      signal: AbortSignal.timeout(5000),
-    });
-    onState(res.ok ? "success" : "error");
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "TimeoutError") {
-      // Do not show a confirmed error: the server may have committed the file.
-      onState("outcome-unknown");
-      onState("checking");
+  async function handleUpload() {
+    setStatus("loading");
 
-      const statusRes = await fetch(\`/api/uploads/status?key=\${idempotencyKey}\`);
-      const { committed } = (await statusRes.json()) as { committed: boolean };
-      onState(committed ? "success" : "error");
-      return;
+    try {
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: file,
+        signal: AbortSignal.timeout(5000),
+      });
+      setStatus(res.ok ? "success" : "error");
+    } catch (err) {
+      // Timed out: don't show "error" because the server might have saved it
+      if (err instanceof DOMException && err.name === "TimeoutError") {
+        setStatus("outcome-unknown");
+      } else {
+        setStatus("error");
+      }
     }
-
-    onState("error");
   }
+
+  async function handleCheckStatus() {
+    setStatus("checking");
+    const res = await fetch("/api/upload/status");
+    const { saved } = await res.json();
+    setStatus(saved ? "success" : "error");
+  }
+
+  return (
+    <div>
+      <button onClick={handleUpload}>
+        <UploadStateIcon state={status} /> Upload
+      </button>
+
+      {status === "outcome-unknown" && (
+        <button onClick={handleCheckStatus}>Check status</button>
+      )}
+    </div>
+  );
 }`;
 
 const states = Object.entries(uploadStateIcon.states);
@@ -152,12 +165,12 @@ export default function AsyncOutcomesPage() {
         <div className="mt-6 overflow-hidden rounded-md border border-[#343735] bg-[#101211]">
           <div className="flex items-center justify-between border-b border-[#2b2e2c] px-5 py-3">
             <span className="font-mono text-[10px] text-[#7e837e]">
-              upload-with-verification.ts
+              upload-button.tsx
             </span>
             <CopyButton value={uploadExample} />
           </div>
           <pre className="overflow-x-auto p-6 font-mono text-xs leading-7 text-[#d9dbd7] sm:text-sm">
-            <HighlightedCode code={uploadExample} language="typescript" />
+            <HighlightedCode code={uploadExample} language="tsx" />
           </pre>
         </div>
       </section>
