@@ -12,49 +12,81 @@ export const metadata: Metadata = {
 };
 
 const uploadExample = `import { useState } from "react";
-import { UploadStateIcon, type UploadStateIconProps } from "@stateglyph/react";
+import { SaveStateIcon, type SaveStateIconProps } from "@stateglyph/react";
 
-type Status = UploadStateIconProps["state"];
+type Status = SaveStateIconProps["state"];
 
-export function UploadButton({ file }: { file: File }) {
+const MESSAGES: Record<Status, string> = {
+  idle: "Ready to save.",
+  saving: "Saving your note…",
+  checking: "Checking whether your note was saved…",
+  "outcome-unknown":
+    "We didn't hear back from the server. Your note may have been saved.",
+  saved: "Note saved.",
+  error: "Couldn't save your note. Please try again.",
+};
+
+export function SaveNoteButton({ text }: { text: string }) {
   const [status, setStatus] = useState<Status>("idle");
 
-  async function handleUpload() {
-    setStatus("loading");
+  // One key per save attempt. Reusing it on retry means the server can
+  // ignore a duplicate instead of saving the note twice.
+  const [key, setKey] = useState(() => crypto.randomUUID());
 
+  async function save() {
+    setStatus("saving");
     try {
-      const res = await fetch("/api/upload", {
+      const res = await fetch("/api/notes", {
         method: "POST",
-        body: file,
-        signal: AbortSignal.timeout(5000),
+        headers: { "Idempotency-Key": key },
+        body: text,
+        signal: AbortSignal.timeout(5000), // give up waiting after 5s
       });
-      setStatus(res.ok ? "success" : "error");
-    } catch (err) {
-      // Timed out: don't show "error" because the server might have saved it
-      if (err instanceof DOMException && err.name === "TimeoutError") {
-        setStatus("outcome-unknown");
+      if (res.ok) {
+        setStatus("saved");
+        setKey(crypto.randomUUID());
       } else {
         setStatus("error");
       }
+    } catch (err) {
+      const timedOut =
+        err instanceof DOMException && err.name === "TimeoutError";
+      // A timeout is NOT a failure: the server may have finished the save.
+      setStatus(timedOut ? "outcome-unknown" : "error");
     }
   }
 
-  async function handleCheckStatus() {
+  async function checkStatus() {
     setStatus("checking");
-    const res = await fetch("/api/upload/status");
-    const { saved } = await res.json();
-    setStatus(saved ? "success" : "error");
+    try {
+      const res = await fetch(\`/api/notes/status?key=\${key}\`);
+      const { saved } = await res.json();
+      if (saved) {
+        setStatus("saved");
+        setKey(crypto.randomUUID());
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("outcome-unknown"); // still can't tell, so stay honest
+    }
   }
 
   return (
     <div>
-      <button onClick={handleUpload}>
-        <UploadStateIcon state={status} /> Upload
+      <button
+        onClick={save}
+        disabled={status === "saving" || status === "checking"}
+      >
+        <SaveStateIcon state={status} /> Save note
       </button>
 
+      <p role="status">{MESSAGES[status]}</p>
+
       {status === "outcome-unknown" && (
-        <button onClick={handleCheckStatus}>Check status</button>
+        <button onClick={checkStatus}>Check if it saved</button>
       )}
+      {status === "error" && <button onClick={save}>Try again</button>}
     </div>
   );
 }`;
@@ -165,7 +197,7 @@ export default function AsyncOutcomesPage() {
         <div className="mt-6 overflow-hidden rounded-md border border-[#343735] bg-[#101211]">
           <div className="flex items-center justify-between border-b border-[#2b2e2c] px-5 py-3">
             <span className="font-mono text-[10px] text-[#7e837e]">
-              upload-button.tsx
+              save-note-button.tsx
             </span>
             <CopyButton value={uploadExample} />
           </div>
