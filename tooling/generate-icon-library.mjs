@@ -22,6 +22,7 @@ const asyncIcon = (
   description,
   coreCategory = "async",
   docsCategory = "Async workflows",
+  supportsOutcomeStates = false,
 ) => ({
   slug,
   camel,
@@ -42,6 +43,23 @@ const asyncIcon = (
       `${loadingLabel} is in progress.`,
       true,
     ),
+    ...(supportsOutcomeStates
+      ? [
+          s(
+            "checking",
+            "refresh-cw",
+            `Checking ${title.toLowerCase()} status`,
+            `Verifying whether the ${title.toLowerCase()} succeeded on the server.`,
+            true,
+          ),
+          s(
+            "outcome-unknown",
+            "circle-help",
+            `${title} status unknown`,
+            `The ${title.toLowerCase()} timed out before confirmation. The operation may have succeeded on the server.`,
+          ),
+        ]
+      : []),
     s(
       successName,
       successName === "installed" ? "package-check" : "circle-check",
@@ -909,6 +927,9 @@ const icons = [
     "success",
     "Upload complete",
     "Shows the current state of a file upload.",
+    "async",
+    "Async workflows",
+    true,
   ),
   asyncIcon(
     "download",
@@ -933,6 +954,9 @@ const icons = [
     "saved",
     "Saved",
     "Shows whether a change is saving, saved, or failed.",
+    "async",
+    "Async workflows",
+    true,
   ),
   asyncIcon(
     "delete",
@@ -1438,6 +1462,7 @@ const lucide = {
   "chevrons-up-down": "ChevronsUpDown",
   "circle-alert": "CircleAlert",
   "circle-check": "CircleCheck",
+  "circle-help": "CircleHelp",
   copy: "Copy",
   "credit-card": "CreditCard",
   download: "Download",

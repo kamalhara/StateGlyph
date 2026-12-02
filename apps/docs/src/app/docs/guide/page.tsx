@@ -205,6 +205,12 @@ function UploadButton({ status }) {
               description: "Add optional, accessible state animations.",
             },
             {
+              label: "Async Outcomes",
+              href: "/docs/async-outcomes",
+              description:
+                "Handle timeouts, unknown outcomes, and status checks.",
+            },
+            {
               label: "Browse Icons",
               href: "/icons",
               description: "Explore all 55 state icon components.",

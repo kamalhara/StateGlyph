@@ -12,12 +12,14 @@ describe("renderIconComponent", () => {
   it("creates typed accessible animated SVG code", () => {
     const source = renderIconComponent(uploadStateIcon);
     expect(source).toContain(
-      'export type UploadState = "idle" | "loading" | "success" | "error"',
+      'export type UploadState = "idle" | "loading" | "checking" | "outcome-unknown" | "success" | "error"',
     );
     expect(source).toContain('"use client"');
     expect(source).toContain("aria-label");
     expect(source).toContain("prefers-reduced-motion");
     expect(source).toContain("LoaderCircle");
+    expect(source).toContain("RefreshCw");
+    expect(source).toContain("CircleHelp");
     expect(source).toContain("outgoing.animate");
     expect(source).toContain("incoming.animate");
     expect(source).not.toContain("@stateglyph/");

@@ -13,6 +13,18 @@ export const uploadStateIcon = defineStateIcon({
       description: "Uploading is in progress.",
       continuous: true,
     },
+    checking: {
+      icon: "refresh-cw",
+      label: "Checking upload status",
+      description: "Verifying whether the upload succeeded on the server.",
+      continuous: true,
+    },
+    "outcome-unknown": {
+      icon: "circle-help",
+      label: "Upload status unknown",
+      description:
+        "The upload timed out before confirmation. The operation may have succeeded on the server.",
+    },
     success: {
       icon: "circle-check",
       label: "Upload complete",
@@ -26,12 +38,27 @@ export const uploadStateIcon = defineStateIcon({
   },
   initialState: "idle",
   transition: "scale-fade",
-  tags: ["upload", "idle", "loading", "success", "error"],
+  tags: [
+    "upload",
+    "idle",
+    "loading",
+    "checking",
+    "outcome-unknown",
+    "success",
+    "error",
+  ],
   source: {
     library: "lucide",
     license: "ISC",
     url: "https://lucide.dev",
-    icons: ["upload", "loader-circle", "circle-check", "circle-alert"],
+    icons: [
+      "upload",
+      "loader-circle",
+      "refresh-cw",
+      "circle-help",
+      "circle-check",
+      "circle-alert",
+    ],
   },
 });
 

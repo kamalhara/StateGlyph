@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { CSSProperties } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LockStateIcon } from "../icons/lock-state-icon";
+import { SaveStateIcon } from "../icons/save-state-icon";
 import { UploadStateIcon } from "../icons/upload-state-icon";
 
 type FakeAnimation = {
@@ -215,4 +216,87 @@ describe("animated state changes", () => {
       expect(animations).toHaveLength(0);
     },
   );
+
+  it("stops continuous spin on outcome-unknown and resumes on checking for UploadStateIcon", () => {
+    const { container, rerender } = render(
+      <UploadStateIcon state="loading" decorative={false} />,
+    );
+    const loadingSpin = animations.find(
+      (animation) => animation.options.iterations === Infinity,
+    )!;
+    expect(loadingSpin).toBeDefined();
+
+    rerender(<UploadStateIcon state="outcome-unknown" decorative={false} />);
+    expect(loadingSpin.cancel).toHaveBeenCalled();
+    expect(
+      container.querySelector("svg")?.getAttribute("data-state-continuous"),
+    ).toBeNull();
+    expect(
+      screen.getByRole("img", { name: "Upload status unknown" }),
+    ).toBeDefined();
+    expect(
+      container.querySelector(
+        '[data-state-layer="incoming"] .lucide-circle-help',
+      ),
+    ).not.toBeNull();
+
+    rerender(<UploadStateIcon state="checking" decorative={false} />);
+    const checkingSpin = animations.find(
+      (animation) =>
+        animation !== loadingSpin && animation.options.iterations === Infinity,
+    )!;
+    expect(checkingSpin).toBeDefined();
+    expect(
+      container.querySelector("svg")?.getAttribute("data-state-continuous"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("img", { name: "Checking upload status" }),
+    ).toBeDefined();
+    expect(
+      container.querySelector(
+        '[data-state-layer="incoming"] .lucide-refresh-cw',
+      ),
+    ).not.toBeNull();
+
+    rerender(<UploadStateIcon state="success" decorative={false} />);
+    expect(checkingSpin.cancel).toHaveBeenCalled();
+    expect(screen.getByRole("img", { name: "Upload complete" })).toBeDefined();
+
+    rerender(<UploadStateIcon state="checking" decorative={false} />);
+    rerender(<UploadStateIcon state="error" decorative={false} />);
+    expect(screen.getByRole("img", { name: "Upload failed" })).toBeDefined();
+  });
+
+  it("supports outcome-unknown and checking lifecycle on SaveStateIcon", () => {
+    const { container, rerender } = render(
+      <SaveStateIcon state="saving" decorative={false} />,
+    );
+    const savingSpin = animations.find(
+      (animation) => animation.options.iterations === Infinity,
+    )!;
+
+    rerender(<SaveStateIcon state="outcome-unknown" decorative={false} />);
+    expect(savingSpin.cancel).toHaveBeenCalled();
+    expect(
+      screen.getByRole("img", { name: "Save status unknown" }),
+    ).toBeDefined();
+    expect(
+      container.querySelector(
+        '[data-state-layer="incoming"] .lucide-circle-help',
+      ),
+    ).not.toBeNull();
+
+    rerender(<SaveStateIcon state="checking" decorative={false} />);
+    expect(
+      screen.getByRole("img", { name: "Checking save status" }),
+    ).toBeDefined();
+    expect(
+      container.querySelector(
+        '[data-state-layer="incoming"] .lucide-refresh-cw',
+      ),
+    ).not.toBeNull();
+
+    rerender(<SaveStateIcon state="saved" decorative={false} />);
+    expect(screen.getByRole("img", { name: "Saved" })).toBeDefined();
+  });
 });

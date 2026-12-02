@@ -13,6 +13,18 @@ export const saveStateIcon = defineStateIcon({
       description: "Saving is in progress.",
       continuous: true,
     },
+    checking: {
+      icon: "refresh-cw",
+      label: "Checking save status",
+      description: "Verifying whether the save succeeded on the server.",
+      continuous: true,
+    },
+    "outcome-unknown": {
+      icon: "circle-help",
+      label: "Save status unknown",
+      description:
+        "The save timed out before confirmation. The operation may have succeeded on the server.",
+    },
     saved: {
       icon: "circle-check",
       label: "Saved",
@@ -26,12 +38,27 @@ export const saveStateIcon = defineStateIcon({
   },
   initialState: "idle",
   transition: "scale-fade",
-  tags: ["save", "idle", "saving", "saved", "error"],
+  tags: [
+    "save",
+    "idle",
+    "saving",
+    "checking",
+    "outcome-unknown",
+    "saved",
+    "error",
+  ],
   source: {
     library: "lucide",
     license: "ISC",
     url: "https://lucide.dev",
-    icons: ["save", "loader-circle", "circle-check", "circle-alert"],
+    icons: [
+      "save",
+      "loader-circle",
+      "refresh-cw",
+      "circle-help",
+      "circle-check",
+      "circle-alert",
+    ],
   },
 });
 

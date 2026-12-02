@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { stateIconCatalog } from "./catalog";
+import { saveStateIcon, uploadStateIcon } from "./index";
 import type { StateIconSource } from "./types";
 
 describe("state icon catalog", () => {
@@ -37,5 +38,31 @@ describe("state icon catalog", () => {
     };
 
     expect(source.library).toBe("heroicons");
+  });
+
+  it("includes outcome-unknown and checking states on upload and save without removing existing states", () => {
+    expect(Object.keys(uploadStateIcon.states)).toEqual([
+      "idle",
+      "loading",
+      "checking",
+      "outcome-unknown",
+      "success",
+      "error",
+    ]);
+    expect(uploadStateIcon.states.checking.continuous).toBe(true);
+    expect("continuous" in uploadStateIcon.states["outcome-unknown"]).toBe(
+      false,
+    );
+
+    expect(Object.keys(saveStateIcon.states)).toEqual([
+      "idle",
+      "saving",
+      "checking",
+      "outcome-unknown",
+      "saved",
+      "error",
+    ]);
+    expect(saveStateIcon.states.checking.continuous).toBe(true);
+    expect("continuous" in saveStateIcon.states["outcome-unknown"]).toBe(false);
   });
 });

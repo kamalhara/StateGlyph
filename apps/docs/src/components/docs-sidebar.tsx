@@ -16,6 +16,7 @@ const sections = [
     items: [
       { label: "API Reference", href: "/docs/api" },
       { label: "Transitions", href: "/docs/transitions" },
+      { label: "Async Outcomes", href: "/docs/async-outcomes" },
       { label: "CLI", href: "/docs/cli" },
     ],
   },
